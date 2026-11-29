@@ -7,6 +7,7 @@ export interface SeedCompanies {
   byd: string;
   telecom: string;
   shdata: string;
+  argentina: string;
 }
 
 interface CompanySeed {
@@ -17,6 +18,7 @@ interface CompanySeed {
   descriptionZh: string;
   website: string;
   contactEmail: string;
+  country?: Country;
   owner: string;
   products: Array<{
     name: string;
@@ -182,10 +184,34 @@ const COMPANIES: Array<{ key: keyof SeedCompanies; data: CompanySeed }> = [
         }
       ]
     }
+  },
+  {
+    key: 'argentina',
+    data: {
+      name: 'NovaRobotics Argentina',
+      nameZh: '阿根廷 NovaRobotics',
+      sector: 'Robótica industrial',
+      description:
+        'Empresa argentina de automatización industrial y robots colaborativos para plantas de manufactura.',
+      descriptionZh: '阿根廷工业自动化与协作机器人企业，服务于制造工厂。',
+      website: 'https://www.novarobotics.com.ar',
+      contactEmail: 'contacto@novarobotics.com.ar',
+      country: 'AR' as Country,
+      owner: 'admin',
+      products: [
+        {
+          name: 'Brazo colaborativo AR-10',
+          nameZh: '协作机械臂 AR-10',
+          description: 'Robot colaborativo de 10 kg de carga para líneas de producción.',
+          descriptionZh: '负载 10 公斤的生产线协作机器人。',
+          category: 'Robótica'
+        }
+      ]
+    }
   }
 ];
 
-/** Crea (o actualiza) las 5 empresas chinas y sus productos. */
+/** Crea (o actualiza) las empresas semilla y sus productos. */
 export async function seedCompanies(prisma: PrismaClient, users: SeedUsers): Promise<SeedCompanies> {
   const result = {} as SeedCompanies;
 
@@ -200,7 +226,7 @@ export async function seedCompanies(prisma: PrismaClient, users: SeedUsers): Pro
         descriptionZh: data.descriptionZh,
         website: data.website,
         contactEmail: data.contactEmail,
-        country: 'CN' as Country
+        country: data.country ?? ('CN' as Country)
       },
       create: {
         name: data.name,
@@ -210,7 +236,7 @@ export async function seedCompanies(prisma: PrismaClient, users: SeedUsers): Pro
         descriptionZh: data.descriptionZh,
         website: data.website,
         contactEmail: data.contactEmail,
-        country: 'CN',
+        country: data.country ?? 'CN',
         createdBy: owner
       }
     });

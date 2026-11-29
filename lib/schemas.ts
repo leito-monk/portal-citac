@@ -106,7 +106,8 @@ export const companyCreateSchema = z.object({
   website: z.string().url().max(300).optional().nullable(),
   contactEmail: z.string().email().max(200).optional().nullable(),
   contactPhone: z.string().max(40).optional().nullable(),
-  logoUrl: z.string().max(500).optional().nullable()
+  logoUrl: z.string().max(500).optional().nullable(),
+  country: z.enum(['AR', 'CN']).optional()
 });
 
 export const companyUpdateSchema = companyCreateSchema.partial();

@@ -8,7 +8,7 @@ Portal B2B para el **Cluster de Innovación Tecnológica Argentina y China (CITA
 
 - **Misiones**: creación, edición, publicación, invitación y confirmación de participantes; ciudades y rango de fechas.
 - **Agenda**: días y actividades por misión, con horario, tipo, empresa asociada y soporte bilingüe.
-- **Empresas y productos**: directorio con fichas de empresa, productos y ownership por participante chino/admin.
+- **Empresas y productos**: directorio con fichas de empresa, productos, país (AR/CN) y ownership por participante chino/admin; directorio público en `/empresas`.
 - **Contactos / interacciones B2B**: registro simple de interacciones (empresa, tipo, resumen) con seguimiento.
 - **Directivas y anuncios**: contenido operativo/publicado, con versión ES/ZH y edición desde la interfaz (solo admin).
 - **Videoconferencias**: reuniones Jitsi con sala única, participantes, estado, join token temporal y grabación.
@@ -319,6 +319,15 @@ Solo `admin` puede editarlos desde la interfaz:
 - **Anuncio**: en `/announcements`, botón **Editar** de cada anuncio. Se precargan título (ES/ZH), contenido (ES/ZH) y misión asociada. Guarda con `PATCH /api/v1/announcements/:id`.
 
 Ambos cambios quedan auditados y se reflejan en español y chino según el idioma activo.
+
+### Directorio público de empresas
+
+**http://localhost:3000/empresas** es público (no requiere login) y muestra dos columnas:
+
+- **Empresas argentinas en misiones**: empresas con `country = AR` vinculadas a una misión publicada o finalizada (`MissionCompany`).
+- **Empresas chinas en B2B**: empresas con `country = CN` que tienen al menos una `ContactInteraction` registrada.
+
+Se accede desde el menú público o desde el CTA **Ver empresas participantes** de la landing. Está en español y chino. No expone emails ni teléfonos de contacto. Para que una empresa aparezca en la columna argentina, cargala desde `/companies` con país **Argentina** y vinculala a una misión; la semilla local ya incluye una empresa AR de ejemplo.
 
 ## Despliegue
 

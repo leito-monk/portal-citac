@@ -69,6 +69,7 @@
     "heroSubtitle": "CITAC 官方门户：帮助阿根廷与中国企业准备、管理和跟进 B2B 商务对接。",
     "ctaStart": "进入门户",
     "ctaLogin": "已有账号",
+    "ctaCompanies": "查看参与企业",
     "feature1Title": "考察团日程",
     "feature1Text": "按天查看（中国当地时间）：企业参观、展会、论坛和 B2B 会议。",
     "feature2Title": "企业目录",
@@ -84,6 +85,20 @@
     "how2Text": "线下 B2B 会议或视频会议，带提醒。",
     "how3Title": "记录与跟进",
     "how3Text": "填写互动摘要并安排后续跟进。"
+  },
+  "publicCompanies": {
+    "title": "参与企业",
+    "subtitle": "参加考察团的阿根廷企业，以及有 B2B 互动记录的中国企业。",
+    "arTitle": "参加考察团的阿根廷企业",
+    "arHint": "参与已发布或已结束的考察团。",
+    "cnTitle": "参与 B2B 的中国企业",
+    "cnHint": "在门户中登记过 B2B 互动。",
+    "arEmpty": "暂无参加已发布考察团的阿根廷企业。",
+    "cnEmpty": "暂无有 B2B 互动记录的中国企业。",
+    "mission": "考察团",
+    "interactions": "# 次 B2B 互动",
+    "website": "网站",
+    "sector": "行业"
   },
   "login": {
     "title": "登录您的账号",
@@ -230,7 +245,10 @@
   },
   "companies": {
     "title": "企业",
-    "subtitle": "参与的中国企业及其产品。",
+    "subtitle": "参与企业及其产品。",
+    "country": "国家",
+    "countryAR": "阿根廷",
+    "countryCN": "中国",
     "empty": "暂无企业。",
     "products": "产品",
     "noProducts": "暂无已发布产品。",

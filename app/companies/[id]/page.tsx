@@ -214,7 +214,21 @@ export default async function CompanyDetailPage({
                     <Building2 className="h-4 w-4" aria-hidden />
                     {t('editTitle')}
                   </h2>
-                  <CompanyForm company={company} />
+                  <CompanyForm
+                    company={{
+                      id: company.id,
+                      name: company.name,
+                      nameZh: company.nameZh,
+                      sector: company.sector,
+                      description: company.description,
+                      descriptionZh: company.descriptionZh,
+                      website: company.website,
+                      contactEmail: company.contactEmail,
+                      contactPhone: company.contactPhone,
+                      logoUrl: company.logoUrl,
+                      country: company.country
+                    }}
+                  />
                 </CardContent>
               </Card>
             ) : null}

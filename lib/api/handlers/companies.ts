@@ -47,6 +47,7 @@ export const create: Handler = async (req, ctx) => {
       contactEmail: body.contactEmail ?? null,
       contactPhone: body.contactPhone ?? null,
       logoUrl: body.logoUrl ?? null,
+      country: body.country ?? 'CN',
       createdBy: ctx.user.id
     }
   });
@@ -88,6 +89,7 @@ export const update: Handler = async (req, ctx) => {
   if (body.contactEmail !== undefined) data.contactEmail = body.contactEmail;
   if (body.contactPhone !== undefined) data.contactPhone = body.contactPhone;
   if (body.logoUrl !== undefined) data.logoUrl = body.logoUrl;
+  if (body.country !== undefined) data.country = body.country;
 
   const company = await prisma.company.update({ where: { id }, data });
   await logAudit(ctx.user!.id, 'company.updated', 'company', id);

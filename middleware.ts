@@ -43,6 +43,7 @@ export default auth((req) => {
     (e2eEmail ? { email: e2eEmail, role: e2eRole || 'viewer' } : null);
   const isPublic =
     pathname === '/' ||
+    pathname === '/empresas' ||
     pathname === '/login' ||
     pathname.startsWith('/api/auth') ||
     pathname.startsWith('/api/v1');

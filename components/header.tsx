@@ -74,6 +74,12 @@ export function Header({ user, pathname = '' }: HeaderProps) {
           ) : (
             <nav aria-label="principal" className="hidden md:flex items-center gap-1">
               <Link
+                href="/empresas"
+                className="rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-accent/10 hover:text-foreground"
+              >
+                {t('companies')}
+              </Link>
+              <Link
                 href="/login"
                 className="rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-accent/10 hover:text-foreground"
               >

@@ -69,6 +69,7 @@
     "heroSubtitle": "El portal oficial de CITAC para preparar, gestionar y dar seguimiento a los contactos B2B entre empresas argentinas y chinas.",
     "ctaStart": "Ingresar al portal",
     "ctaLogin": "Ya tengo cuenta",
+    "ctaCompanies": "Ver empresas participantes",
     "feature1Title": "Agenda de misión",
     "feature1Text": "Día por día, en hora local de China: visitas, ferias, foros y reuniones B2B.",
     "feature2Title": "Catálogo de empresas",
@@ -84,6 +85,20 @@
     "how2Text": "Reuniones B2B presenciales o por videoconferencia, con recordatorios.",
     "how3Title": "Registrá y seguí",
     "how3Text": "Cargá el resumen de la interacción y programá el follow-up."
+  },
+  "publicCompanies": {
+    "title": "Empresas participantes",
+    "subtitle": "Empresas argentinas que participaron de misiones y empresas chinas con interacciones B2B registradas.",
+    "arTitle": "Empresas argentinas en misiones",
+    "arHint": "Participaron de misiones publicadas o finalizadas.",
+    "cnTitle": "Empresas chinas en B2B",
+    "cnHint": "Con interacciones B2B registradas en el portal.",
+    "arEmpty": "Todavía no hay empresas argentinas en misiones publicadas.",
+    "cnEmpty": "Todavía no hay empresas chinas con interacciones B2B.",
+    "mission": "Misión",
+    "interactions": "{count, plural, one {# interacción B2B} other {# interacciones B2B}}",
+    "website": "Sitio web",
+    "sector": "Sector"
   },
   "login": {
     "title": "Ingresá a tu cuenta",
@@ -230,7 +245,10 @@
   },
   "companies": {
     "title": "Empresas",
-    "subtitle": "Empresas chinas participantes y sus productos.",
+    "subtitle": "Empresas participantes y sus productos.",
+    "country": "País",
+    "countryAR": "Argentina",
+    "countryCN": "China",
     "empty": "No hay empresas cargadas todavía.",
     "products": "Productos",
     "noProducts": "Sin productos publicados.",

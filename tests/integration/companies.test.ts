@@ -52,6 +52,29 @@ describe('API v1 — empresas y productos (14.5)', () => {
     expect(res.body.company.createdBy).toBe(cn.id);
   });
 
+  it('POST/PATCH /companies gestiona el país (AR explícito, CN por defecto)', async () => {
+    const admin = await createUser('admin');
+    const ar = await api()
+      .post('/api/v1/companies')
+      .set('Authorization', bearer(admin.token))
+      .send({ ...companyPayload('ar'), country: 'AR' });
+    expect(ar.status).toBe(201);
+    expect(ar.body.company.country).toBe('AR');
+
+    const cn = await api()
+      .post('/api/v1/companies')
+      .set('Authorization', bearer(admin.token))
+      .send(companyPayload('default-cn'));
+    expect(cn.body.company.country).toBe('CN');
+
+    const patched = await api()
+      .patch(`/api/v1/companies/${cn.body.company.id}`)
+      .set('Authorization', bearer(admin.token))
+      .send({ country: 'AR' });
+    expect(patched.status).toBe(200);
+    expect(patched.body.company.country).toBe('AR');
+  });
+
   it('POST /companies valida website inválido → 400', async () => {
     const admin = await createUser('admin');
     const res = await api()

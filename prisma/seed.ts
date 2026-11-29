@@ -13,6 +13,7 @@ import { seedInteractions } from './seed/interactions';
  * Crea:
  * - 1 admin, 3 participantes AR, 3 participantes CN (propietarios de empresas)
  * - 5 empresas chinas con productos (StepFun, DJI, BYD Energy, China Telecom, Shanghai Data Exchange)
+ * - 1 empresa argentina con producto (NovaRobotics Argentina), vinculada a la misión
  * - Misión "Misión Tecnológica a China 2026" (17/11–01/12, Shanghái → Pekín → Shenzhen) publicada
  * - Agenda completa de 15 días con actividades
  * - 3 directivas (cultural, comercial, legal) publicadas
@@ -37,7 +38,7 @@ async function main() {
 
     console.log('✅ Semilla completada:');
     console.log('   - 7 usuarios (1 admin, 3 AR, 3 CN)');
-    console.log('   - 5 empresas con productos');
+    console.log('   - 6 empresas con productos (5 CN + 1 AR)');
     console.log('   - 1 misión publicada con agenda de 15 días');
     console.log('   - 3 directivas, 2 anuncios, 2 reuniones');
     console.log('   - 2 canales de chat con 5 mensajes');

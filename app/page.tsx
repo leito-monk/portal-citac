@@ -45,6 +45,14 @@ export default function LandingPage() {
               >
                 <Link href="/login">{t('ctaLogin')}</Link>
               </Button>
+              <Button
+                asChild
+                size="lg"
+                variant="ghost"
+                className="text-white hover:bg-white/10 hover:text-white"
+              >
+                <Link href="/empresas">{t('ctaCompanies')}</Link>
+              </Button>
             </div>
           </div>
         </section>

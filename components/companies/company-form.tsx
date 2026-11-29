@@ -22,6 +22,7 @@ interface CompanyFormProps {
     contactEmail: string | null;
     contactPhone: string | null;
     logoUrl: string | null;
+    country: string;
   };
 }
 
@@ -41,6 +42,9 @@ export function CompanyForm({ company }: CompanyFormProps) {
   const [contactEmail, setContactEmail] = React.useState(company?.contactEmail ?? '');
   const [contactPhone, setContactPhone] = React.useState(company?.contactPhone ?? '');
   const [logoUrl, setLogoUrl] = React.useState(company?.logoUrl ?? '');
+  const [country, setCountry] = React.useState<'AR' | 'CN'>(
+    company?.country === 'AR' ? 'AR' : 'CN'
+  );
   const [saving, setSaving] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -57,7 +61,8 @@ export function CompanyForm({ company }: CompanyFormProps) {
       website: website || null,
       contactEmail: contactEmail || null,
       contactPhone: contactPhone || null,
-      logoUrl: logoUrl || null
+      logoUrl: logoUrl || null,
+      country
     };
     try {
       if (isEdit && company) {
@@ -98,6 +103,18 @@ export function CompanyForm({ company }: CompanyFormProps) {
           <Label htmlFor="c-name-zh">{t('nameZh')}</Label>
           <Input id="c-name-zh" value={nameZh} onChange={(e) => setNameZh(e.target.value)} />
         </div>
+      </div>
+      <div className="space-y-1">
+        <Label htmlFor="c-country">{t('country')}</Label>
+        <select
+          id="c-country"
+          value={country}
+          onChange={(e) => setCountry(e.target.value === 'AR' ? 'AR' : 'CN')}
+          className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm"
+        >
+          <option value="AR">{t('countryAR')}</option>
+          <option value="CN">{t('countryCN')}</option>
+        </select>
       </div>
       <div className="space-y-1">
         <Label htmlFor="c-sector">{t('sector')}</Label>

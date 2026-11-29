@@ -55,8 +55,15 @@ export async function seedMission(
     });
   }
 
-  // Empresas de la misión (5).
-  const companyIds = [companies.stepfun, companies.dji, companies.byd, companies.telecom, companies.shdata];
+  // Empresas de la misión (5 chinas y 1 argentina).
+  const companyIds = [
+    companies.stepfun,
+    companies.dji,
+    companies.byd,
+    companies.telecom,
+    companies.shdata,
+    companies.argentina
+  ];
   for (const companyId of companyIds) {
     await prisma.missionCompany.upsert({
       where: { missionId_companyId: { missionId: mission.id, companyId } },
