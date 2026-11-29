@@ -2,6 +2,7 @@ import { auth } from '@/auth';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
+import { isDevLoginEnabled } from '@/lib/dev-login';
 import type { Role } from '@prisma/client';
 
 export interface SessionUser {
@@ -13,13 +14,12 @@ export interface SessionUser {
 }
 
 /**
- * Bypass de auth SOLO para tests E2E (Playwright): con `E2E=1` en el
- * entorno del servidor, la cookie `e2e_email` (+ `e2e_role` opcional)
- * resuelve el usuario por email (upsert). Nunca activo en producción
- * porque exige la variable de entorno explícita.
+ * Bypass de auth para tests E2E y acceso local: con `E2E=1` o `DEV_LOGIN=1`
+ * fuera de producción, la cookie `e2e_email` (+ `e2e_role` opcional)
+ * resuelve el usuario por email (upsert). Nunca activo en producción.
  */
 async function getE2eUser(): Promise<SessionUser | null> {
-  if (process.env.E2E !== '1') return null;
+  if (!isDevLoginEnabled()) return null;
   const email = cookies().get('e2e_email')?.value;
   if (!email) return null;
   const role = (cookies().get('e2e_role')?.value || 'viewer') as Role;

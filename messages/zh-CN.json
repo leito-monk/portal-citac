@@ -90,7 +90,14 @@
     "subtitle": "使用 Google 账号登录，我们不使用密码。",
     "googleButton": "使用 Google 继续",
     "newUser": "首次使用？登录后请完善您的资料。",
-    "error": "登录失败，请重试。"
+    "error": "登录失败，请重试。",
+    "devTitle": "本地访问（无需 Google）",
+    "devSubtitle": "选择一个身份进入门户。",
+    "devAdmin": "以管理员身份进入",
+    "devAr": "以阿方参与方身份进入",
+    "devCn": "以中方参与方身份进入",
+    "devViewer": "以访客身份进入",
+    "devError": "本地进入失败，请重试。"
   },
   "onboarding": {
     "title": "完善您的资料",

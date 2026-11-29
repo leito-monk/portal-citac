@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { verifyToken } from '@/lib/jwt';
+import { isDevLoginEnabled } from '@/lib/dev-login';
 import type { Role } from '@prisma/client';
 
 export interface ApiUser {
@@ -58,8 +59,8 @@ function parseCookies(header: string): Record<string, string> {
  *    y funciona igual en Next.js y en la app Express de tests.
  */
 export async function getSessionUser(req: Request): Promise<ApiUser | null> {
-  // Bypass SOLO para tests E2E (E2E=1): cookie e2e_email resuelve el usuario.
-  if (process.env.E2E === '1') {
+  // Bypass para tests E2E y acceso local: cookie e2e_email resuelve el usuario.
+  if (isDevLoginEnabled()) {
     const cookieHeader = req.headers.get('cookie');
     if (cookieHeader) {
       const email = parseCookies(cookieHeader)['e2e_email'];

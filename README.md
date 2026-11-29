@@ -110,7 +110,8 @@ Valores de ejemplo tomados de `.env.example`. Las variables marcadas como **secr
 | `JITSI_API_SECRET` | API secret Jitsi, si aplica. | *(vacío en ejemplo)* | Sí |
 | `RATE_LIMIT_AUTH` | Límite de requests por ventana para endpoints auth. | `10` | No |
 | `RATE_LIMIT_API` | Límite de requests por ventana para endpoints API. | `100` | No |
-| `E2E` | Bypass de auth **solo tests E2E** (`1` activa cookies `e2e_email/e2e_role`). No usar en producción. | `1` | Sí (control sensible) |
+| `E2E` | Bypass de auth usado por tests E2E (`1` activa cookies `e2e_email/e2e_role`). No usar en producción. | `1` | Sí (control sensible) |
+| `DEV_LOGIN` | Muestra el acceso local por roles en `/login`. Solo se aplica fuera de producción. | `1` | No |
 
 \* `GOOGLE_CLIENT_ID` no es secreto criptográfico, pero debe corresponder al proyecto OAuth correcto.
 
@@ -281,15 +282,17 @@ Los E2E arrancan el servidor con `E2E=1`. En ese modo:
 - Los helpers E2E siembran datos deterministas en la BD configurada por `DATABASE_URL`.
 - **No habilitar `E2E=1` en producción**.
 
-Para navegar sin Google OAuth en desarrollo local, inicia con `E2E=1 npm run dev` y define estas cookies en el navegador (DevTools → Console):
+Sin credenciales de Google, abrí **http://localhost:3000/login** y usá los botones **Acceso local (sin Google)**: `administrador`, `participante AR`, `participante CN` o `viewer`. `DEV_LOGIN=1` muestra el panel solo en desarrollo; `E2E=1` lo habilita también con el build de producción que usa Playwright. El panel fija las cookies de bypass y redirige a `/dashboard` (o al parámetro `from`). Está en español y chino según el locale activo. Ninguno de los dos flags debe usarse en un despliegue real.
+
+Si preferís hacerlo a mano desde la consola del navegador:
 
 ```js
-document.cookie = 'e2e_email=e2e-ar@citac.test; path=/';
+document.cookie = 'e2e_email=maria.gomez@empresaar.com; path=/';
 document.cookie = 'e2e_role=participante_ar; path=/';
 document.cookie = 'citac_locale=es; path=/'; // o zh-CN
 ```
 
-Otros usuarios disponibles: `e2e-admin@citac.test` (`admin`), `e2e-cn@citac.test` (`participante_cn`) y `e2e-viewer@citac.test` (`viewer`). Luego recarga y abre `/dashboard`. Para usar login real, configura `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` y arranca sin `E2E=1`.
+Para usar login real, configurá `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` y arrancá sin `E2E=1` (podés dejar `DEV_LOGIN=1` si querés mantener el panel disponible).
 
 ## Despliegue
 

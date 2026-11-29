@@ -1,5 +1,6 @@
 import { auth } from '@/auth';
 import { NextResponse, type NextRequest } from 'next/server';
+import { isDevLoginEnabled } from '@/lib/dev-login';
 
 /**
  * Middleware:
@@ -31,13 +32,12 @@ export default auth((req) => {
   }
 
   // 2) Guards de auth
-  // Bypass SOLO para tests E2E (E2E=1): la cookie `e2e_email` (+ `e2e_role`)
-  // cuenta como sesión. El rol se lee de la cookie porque el middleware
-  // (edge runtime) no puede consultar la base de datos.
-  const e2eEmail =
-    process.env.E2E === '1' ? req.cookies.get('e2e_email')?.value : undefined;
-  const e2eRole =
-    process.env.E2E === '1' ? req.cookies.get('e2e_role')?.value : undefined;
+  // Bypass para tests E2E y acceso local: la cookie `e2e_email`
+  // (+ `e2e_role`) cuenta como sesión. El rol se lee de la cookie porque el
+  // middleware (edge runtime) no puede consultar la base de datos.
+  const devBypass = isDevLoginEnabled();
+  const e2eEmail = devBypass ? req.cookies.get('e2e_email')?.value : undefined;
+  const e2eRole = devBypass ? req.cookies.get('e2e_role')?.value : undefined;
   const user =
     req.auth?.user ??
     (e2eEmail ? { email: e2eEmail, role: e2eRole || 'viewer' } : null);

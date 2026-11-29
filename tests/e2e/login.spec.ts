@@ -15,6 +15,16 @@ test.describe('Login y onboarding', () => {
     await expect(page.getByText('Usá tu cuenta de Google. No usamos contraseñas.')).toBeVisible();
   });
 
+  test('sin Google se puede entrar con el acceso local por roles', async ({ page }) => {
+    await page.goto('/login?from=%2Fdashboard');
+
+    await expect(page.getByText('Acceso local (sin Google)')).toBeVisible();
+    await page.getByRole('button', { name: 'Entrar como administrador' }).click();
+
+    await expect(page).toHaveURL(/\/dashboard/);
+    await expect(page.getByRole('link', { name: 'Administración' })).toBeVisible();
+  });
+
   test('el onboarding completa el perfil y vuelve al panel', async ({ page }) => {
     await loginAs(page, USERS.viewer, 'viewer');
     await page.goto('/onboarding');

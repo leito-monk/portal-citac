@@ -90,7 +90,14 @@
     "subtitle": "Usá tu cuenta de Google. No usamos contraseñas.",
     "googleButton": "Continuar con Google",
     "newUser": "¿Primera vez? Al ingresar completás tu perfil.",
-    "error": "No se pudo iniciar sesión. Intentá de nuevo."
+    "error": "No se pudo iniciar sesión. Intentá de nuevo.",
+    "devTitle": "Acceso local (sin Google)",
+    "devSubtitle": "Elegí un perfil para entrar al portal.",
+    "devAdmin": "Entrar como administrador",
+    "devAr": "Entrar como participante AR",
+    "devCn": "Entrar como participante CN",
+    "devViewer": "Entrar como viewer",
+    "devError": "No se pudo iniciar el acceso local."
   },
   "onboarding": {
     "title": "Completá tu perfil",
