@@ -1,0 +1,69 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 221 45% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 221 45% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 221 45% 12%;
+    --primary: 221 45% 18%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 14% 96%;
+    --secondary-foreground: 221 45% 18%;
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 9% 46%;
+    --accent: 6 63% 46%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 13% 91%;
+    --input: 220 13% 88%;
+    --ring: 221 45% 18%;
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 221 45% 10%;
+    --foreground: 0 0% 98%;
+    --card: 221 45% 14%;
+    --card-foreground: 0 0% 98%;
+    --popover: 221 45% 14%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 0 0% 98%;
+    --primary-foreground: 221 45% 18%;
+    --secondary: 221 30% 22%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 221 30% 22%;
+    --muted-foreground: 220 10% 70%;
+    --accent: 6 63% 52%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 63% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 221 30% 24%;
+    --input: 221 30% 28%;
+    --ring: 0 0% 80%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: Inter, 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+  }
+  html[lang='zh-CN'] body {
+    font-family: 'Noto Sans SC', Inter, system-ui, sans-serif;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}

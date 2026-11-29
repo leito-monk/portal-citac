@@ -1,0 +1,210 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+# Cancela ejecuciones anteriores de la misma rama (en PRs, el ref del merge).
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# Variables dummy de CI: no se necesitan secrets para lint/typecheck/tests/build.
+# En Vercel las variables reales se configuran en el dashboard del proyecto.
+env:
+  DATABASE_URL: postgresql://citac:citac@localhost:5432/portal_citac?schema=public
+  TEST_DATABASE_URL: postgresql://citac:citac@localhost:5432/portal_citac_test?schema=public
+  AUTH_SECRET: ci-only-secret-change-me-please-32chars
+  AUTH_URL: http://localhost:3000
+  NEXTAUTH_URL: http://localhost:3000
+  NEXT_PUBLIC_APP_URL: http://localhost:3000
+  NEXT_PUBLIC_SOCKET_URL: http://localhost:3001
+  SOCKET_PORT: '3001'
+  CORS_ORIGIN: http://localhost:3000
+  GOOGLE_CLIENT_ID: ci-dummy-google-client-id
+  GOOGLE_CLIENT_SECRET: ci-dummy-google-client-secret
+  GOOGLE_REDIRECT_URI: http://localhost:3000/api/auth/callback/google
+  S3_ENDPOINT: http://localhost:9000
+  S3_REGION: auto
+  S3_ACCESS_KEY_ID: minioadmin
+  S3_SECRET_ACCESS_KEY: minioadmin
+  S3_BUCKET: citac
+  NEXT_PUBLIC_CDN_URL: http://localhost:9000/citac
+  JITSI_BASE_URL: https://meet.jitsi
+  JITSI_API_KEY: ''
+  JITSI_API_SECRET: ''
+  RATE_LIMIT_AUTH: '100000'
+  RATE_LIMIT_API: '100000'
+
+jobs:
+  quality:
+    name: Calidad (lint, tipos, tests y build)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: citac
+          POSTGRES_PASSWORD: citac
+          POSTGRES_DB: portal_citac
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U citac -d portal_citac"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instalar dependencias (npm ci)
+        run: npm ci
+
+      - name: Crear base de datos de tests si no existe
+        env:
+          PGPASSWORD: citac
+        run: |
+          if ! psql -h localhost -U citac -d postgres -tAc \
+            "SELECT 1 FROM pg_database WHERE datname = 'portal_citac_test'" | grep -q 1; then
+            psql -h localhost -U citac -d postgres -c 'CREATE DATABASE portal_citac_test'
+          fi
+
+      - name: Aplicar schema de Prisma a la BD principal
+        run: npx prisma db push --skip-generate
+
+      - name: Aplicar schema de Prisma a la BD de tests
+        env:
+          DATABASE_URL: postgresql://citac:citac@localhost:5432/portal_citac_test?schema=public
+        run: npx prisma db push --skip-generate
+
+      - name: Lint (next lint)
+        run: npm run lint
+
+      - name: Typecheck (tsc --noEmit)
+        run: npm run typecheck
+
+      # tests/setup.ts solo redirige DATABASE_URL a la BD de tests si no está
+      # definida; por eso se fuerza aquí para no tocar la BD principal.
+      - name: Tests unitarios (vitest)
+        env:
+          DATABASE_URL: postgresql://citac:citac@localhost:5432/portal_citac_test?schema=public
+        run: npm run test:unit
+
+      - name: Tests de integración (vitest + db-setup)
+        env:
+          DATABASE_URL: postgresql://citac:citac@localhost:5432/portal_citac_test?schema=public
+        run: npm run test:integration
+
+      - name: Build (prisma generate + next build)
+        run: npm run build
+
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    needs: quality
+    # E2E es no bloqueante: un fallo/flake de UI no impide el deploy.
+    continue-on-error: true
+    env:
+      E2E: '1'
+      E2E_BASE_URL: http://localhost:3000
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: citac
+          POSTGRES_PASSWORD: citac
+          POSTGRES_DB: portal_citac
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U citac -d portal_citac"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instalar dependencias (npm ci)
+        run: npm ci
+
+      - name: Aplicar schema de Prisma a la BD principal
+        run: npx prisma db push --skip-generate
+
+      # El config tiene dos proyectos: chromium y iPhone 13 (WebKit), por eso
+      # se instalan ambos motores.
+      - name: Instalar navegadores de Playwright
+        run: npx playwright install --with-deps chromium webkit
+
+      # playwright.config.ts levanta el servidor con `npm run build && npm run start`
+      # y E2E=1 (bypass de auth). No se necesitan secrets: todo son valores dummy.
+      - name: Ejecutar tests E2E
+        run: npm run test:e2e
+
+      - name: Subir reporte de Playwright
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
+  deploy:
+    name: Deploy a Vercel (producción)
+    runs-on: ubuntu-latest
+    needs: [quality, e2e]
+    # Solo push a main (no master ni PRs). e2e es continue-on-error, así que un
+    # fallo de E2E no bloquea este job.
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      needs.quality.result == 'success' &&
+      needs.e2e.result == 'success'
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      # GitHub no permite usar `secrets` directamente en `if` a nivel de job:
+      # validamos aquí para que la ausencia de secrets falle con un mensaje claro.
+      - name: Verificar secrets de Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          missing=""
+          [ -n "$VERCEL_TOKEN" ] || missing="$missing VERCEL_TOKEN"
+          [ -n "$VERCEL_ORG_ID" ] || missing="$missing VERCEL_ORG_ID"
+          [ -n "$VERCEL_PROJECT_ID" ] || missing="$missing VERCEL_PROJECT_ID"
+          if [ -n "$missing" ]; then
+            echo "::error::Faltan secrets de Vercel:$missing. Configúralos en Settings > Secrets and variables > Actions para habilitar el deploy."
+            exit 1
+          fi
+
+      # Las variables de entorno de la app en producción se configuran en el
+      # proyecto de Vercel (no se propagan desde este workflow).
+      - name: Deploy a Vercel
+        uses: amondnet/vercel-action@v25
+        with:
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
+          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
+          vercel-args: '--prod'
+          working-directory: ./

@@ -1,0 +1,233 @@
+# Docker Compose para desarrollo local del portal CITAC.
+# La app Next.js se ejecuta en el host con `npm run dev` (no se incluye aquí).
+#
+# Inicio rápido:
+#   - Solo Postgres:                docker compose up -d postgres
+#   - Postgres + Jitsi:             docker compose up -d
+#   - Postgres + Jitsi + MinIO:     docker compose --profile minio up -d
+#
+# Ver estado/logs:
+#   docker compose ps
+#   docker compose logs -f postgres jitsi-web
+#
+# Detener servicios:
+#   docker compose down
+#   docker compose --profile minio down
+
+name: portal-citac
+
+services:
+  # ─── PostgreSQL 16 ──────────────────────────────────────────────────────────
+  # BD principal usada por DATABASE_URL en .env/.env.example:
+  # postgresql://citac:citac@localhost:5432/portal_citac?schema=public
+  postgres:
+    image: postgres:16-alpine
+    container_name: citac-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: citac
+      POSTGRES_PASSWORD: citac
+      POSTGRES_DB: portal_citac
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U citac -d portal_citac"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # ─── Jitsi self-hosted (stack mínimo para desarrollo local) ────────────────
+  # Expone la UI web en http://localhost:8000.
+  # Configura en la app: JITSI_BASE_URL=http://localhost:8000
+  # (variable leída por lib/api/handlers/meetings.ts).
+  #
+  # Puertos:
+  #   - 8000/tcp: interfaz web HTTP (jitsi-web/nginx)
+  #   - 10000/udp: media RTP de JVB (videoconferencia)
+  #
+  # Nota: configuración simplificada para desarrollo local, sin HTTPS ni auth.
+  # Para producción se deben usar secretos fuertes, HTTPS y dominios reales.
+
+  jitsi-web:
+    image: jitsi/web:stable-10184
+    container_name: citac-jitsi-web
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    volumes:
+      - jitsi_web_config:/config
+      - jitsi_web_crontabs:/var/spool/cron/crontabs
+      - jitsi_web_transcripts:/usr/share/jitsi-meet/transcripts
+    environment:
+      ENABLE_AUTH: "0"
+      ENABLE_GUESTS: "1"
+      ENABLE_LETSENCRYPT: "0"
+      ENABLE_HTTP_REDIRECT: "0"
+      DISABLE_HTTPS: "1"
+      TZ: UTC
+      PUBLIC_URL: http://localhost:8000
+      XMPP_DOMAIN: meet.jitsi
+      XMPP_AUTH_DOMAIN: auth.meet.jitsi
+      XMPP_BOSH_URL_BASE: http://prosody:5280
+      XMPP_GUEST_DOMAIN: guest.meet.jitsi
+      XMPP_MUC_DOMAIN: muc.meet.jitsi
+      XMPP_RECORDER_DOMAIN: recorder.meet.jitsi
+      JICOFO_AUTH_USER: focus
+      JVB_AUTH_USER: jvb
+      JVB_BREWERY_MUC: jvbbrewery
+      JVB_PORT: "10000"
+    depends_on:
+      - prosody
+      - jvb
+    networks:
+      meet.jitsi:
+        aliases:
+          - meet.jitsi
+
+  prosody:
+    image: jitsi/prosody:stable-10184
+    container_name: citac-jitsi-prosody
+    restart: unless-stopped
+    expose:
+      - "5222"
+      - "5347"
+      - "5280"
+    volumes:
+      - jitsi_prosody_config:/config
+      - jitsi_prosody_plugins:/prosody-plugins-custom
+    environment:
+      ENABLE_AUTH: "0"
+      ENABLE_GUESTS: "1"
+      TZ: UTC
+      PUBLIC_URL: http://localhost:8000
+      XMPP_DOMAIN: meet.jitsi
+      XMPP_AUTH_DOMAIN: auth.meet.jitsi
+      XMPP_GUEST_DOMAIN: guest.meet.jitsi
+      XMPP_MUC_DOMAIN: muc.meet.jitsi
+      XMPP_INTERNAL_MUC_DOMAIN: internal-muc.meet.jitsi
+      XMPP_MODULES: ""
+      XMPP_MUC_MODULES: ""
+      XMPP_RECORDER_DOMAIN: recorder.meet.jitsi
+      JICOFO_AUTH_USER: focus
+      JICOFO_COMPONENT_SECRET: jicofo-component-secret-dev
+      JICOFO_AUTH_PASSWORD: jicofo-auth-password-dev
+      JVB_AUTH_USER: jvb
+      JVB_AUTH_PASSWORD: jvb-auth-password-dev
+      LOG_LEVEL: info
+    networks:
+      meet.jitsi:
+        aliases:
+          - xmpp.meet.jitsi
+
+  jicofo:
+    image: jitsi/jicofo:stable-10184
+    container_name: citac-jitsi-jicofo
+    restart: unless-stopped
+    volumes:
+      - jitsi_jicofo_config:/config
+    environment:
+      ENABLE_AUTH: "0"
+      TZ: UTC
+      XMPP_DOMAIN: meet.jitsi
+      XMPP_AUTH_DOMAIN: auth.meet.jitsi
+      XMPP_INTERNAL_MUC_DOMAIN: internal-muc.meet.jitsi
+      XMPP_MUC_DOMAIN: muc.meet.jitsi
+      XMPP_SERVER: prosody
+      JICOFO_AUTH_USER: focus
+      JICOFO_AUTH_PASSWORD: jicofo-auth-password-dev
+      JICOFO_COMPONENT_SECRET: jicofo-component-secret-dev
+      JVB_BREWERY_MUC: jvbbrewery
+    depends_on:
+      - prosody
+    networks:
+      meet.jitsi:
+
+  jvb:
+    image: jitsi/jvb:stable-10184
+    container_name: citac-jitsi-jvb
+    restart: unless-stopped
+    ports:
+      - "10000:10000/udp"
+    volumes:
+      - jitsi_jvb_config:/config
+    environment:
+      TZ: UTC
+      PUBLIC_URL: http://localhost:8000
+      XMPP_AUTH_DOMAIN: auth.meet.jitsi
+      XMPP_INTERNAL_MUC_DOMAIN: internal-muc.meet.jitsi
+      XMPP_SERVER: prosody
+      JVB_AUTH_USER: jvb
+      JVB_AUTH_PASSWORD: jvb-auth-password-dev
+      JVB_BREWERY_MUC: jvbbrewery
+      JVB_PORT: "10000"
+      JVB_ADVERTISE_IPS: 127.0.0.1
+      SENTRY_DSN: "0"
+    depends_on:
+      - prosody
+    networks:
+      meet.jitsi:
+
+  # ─── MinIO (opcional, profile "minio") ──────────────────────────────────────
+  # Almacenamiento S3-compatible local. Variables esperadas por la app:
+  #   S3_ENDPOINT=http://localhost:9000
+  #   S3_REGION=auto
+  #   S3_ACCESS_KEY_ID=minioadmin
+  #   S3_SECRET_ACCESS_KEY=minioadmin
+  #   S3_BUCKET=citac
+  #   NEXT_PUBLIC_CDN_URL=http://localhost:9000/citac
+  #
+  # Consola web: http://localhost:9001 (minioadmin/minioadmin)
+  minio:
+    image: minio/minio:latest
+    container_name: citac-minio
+    profiles: ["minio"]
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # Crea el bucket "citac" automáticamente al iniciar MinIO.
+  minio-init:
+    image: minio/mc:latest
+    container_name: citac-minio-init
+    profiles: ["minio"]
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://minio:9000 minioadmin minioadmin;
+      mc mb --ignore-existing local/citac;
+      mc anonymous set download local/citac;
+      exit 0;
+      "
+
+volumes:
+  postgres_data:
+  jitsi_web_config:
+  jitsi_web_crontabs:
+  jitsi_web_transcripts:
+  jitsi_prosody_config:
+  jitsi_prosody_plugins:
+  jitsi_jicofo_config:
+  jitsi_jvb_config:
+  minio_data:
+
+networks:
+  meet.jitsi:
+    name: citac-meet-jitsi

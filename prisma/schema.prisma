@@ -1,0 +1,445 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ──────────────────────────────────────────────────────────────────
+
+enum Role {
+  admin
+  participante_ar
+  participante_cn
+  viewer
+}
+
+enum OrgType {
+  empresa
+  universidad
+  organismo
+  centro_investigacion
+}
+
+enum Country {
+  AR
+  CN
+}
+
+enum MissionStatus {
+  draft
+  published
+  completed
+}
+
+enum ParticipantStatus {
+  confirmed
+  pending
+  cancelled
+}
+
+enum ActivityType {
+  visita_empresa
+  reunion_b2b
+  feria
+  foro
+  cultural
+  traslado
+  libre
+  almuerzo
+  cena
+  vuelo
+}
+
+enum InteractionType {
+  reunion
+  email
+  telefono
+  whatsapp
+  feria
+  otro
+}
+
+enum DirectiveCategory {
+  normativa
+  cultural
+  comercial
+  legal
+  idioma
+}
+
+enum MeetingStatus {
+  scheduled
+  live
+  completed
+  cancelled
+}
+
+enum MeetingRole {
+  host
+  presenter
+  attendee
+}
+
+enum ChannelType {
+  general
+  company
+  sector
+  dm
+}
+
+enum ChannelRole {
+  admin
+  member
+}
+
+// ─── Usuarios ───────────────────────────────────────────────────────────────
+
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  name      String
+  avatarUrl String?
+  role      Role      @default(viewer)
+  orgName   String?
+  orgType   OrgType?
+  country   Country   @default(AR)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  missions     MissionParticipant[]
+  companies    Company[]
+  interactions ContactInteraction[]
+  directives   Directive[]
+  meetings     VideoMeeting[]
+  meetingParts VideoMeetingParticipant[]
+  chatMessages ChatMessage[]
+  channelMembers ChatChannelMember[]
+  auditLogs    AuditLog[]
+}
+
+// ─── Misiones ───────────────────────────────────────────────────────────────
+
+model Mission {
+  id            String        @id @default(cuid())
+  name          String        @unique
+  nameZh        String?
+  description   String?
+  descriptionZh String?
+  startDate     DateTime      @db.Date
+  endDate       DateTime      @db.Date
+  cities        String[]
+  status        MissionStatus @default(draft)
+  createdBy     String
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  participants  MissionParticipant[]
+  agendaDays    AgendaDay[]
+  companies     MissionCompany[]
+  announcements Announcement[]
+  chatChannels  ChatChannel[]
+  meetings      VideoMeeting[]
+  interactions  ContactInteraction[]
+}
+
+model MissionParticipant {
+  id          String            @id @default(cuid())
+  missionId   String
+  userId      String
+  status      ParticipantStatus @default(pending)
+  invitedAt   DateTime          @default(now())
+  confirmedAt DateTime?
+
+  mission Mission @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([missionId, userId])
+  @@index([userId])
+}
+
+model MissionCompany {
+  id        String  @id @default(cuid())
+  missionId String
+  companyId String
+
+  mission Mission @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([missionId, companyId])
+  @@index([companyId])
+}
+
+// ─── Agenda ─────────────────────────────────────────────────────────────────
+
+model AgendaDay {
+  id        String   @id @default(cuid())
+  missionId String
+  date      DateTime @db.Date
+  city      String
+  title     String
+  titleZh   String?
+  notes     String?
+  notesZh   String?
+  sortOrder Int      @default(0)
+
+  mission    Mission          @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  activities AgendaActivity[]
+
+  @@unique([missionId, date])
+  @@index([missionId, sortOrder])
+}
+
+model AgendaActivity {
+  id            String       @id @default(cuid())
+  agendaDayId   String
+  startTime     String
+  endTime       String
+  title         String
+  titleZh       String?
+  description   String?
+  descriptionZh String?
+  location      String?
+  locationZh    String?
+  type          ActivityType
+  companyId     String?
+  required      Boolean      @default(false)
+  notes         String?
+  notesZh       String?
+  videoMeetingId String?
+  sortOrder     Int          @default(0)
+
+  agendaDay    AgendaDay      @relation(fields: [agendaDayId], references: [id], onDelete: Cascade)
+  company      Company?       @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  videoMeeting VideoMeeting?  @relation(fields: [videoMeetingId], references: [id], onDelete: SetNull)
+
+  @@index([agendaDayId, startTime])
+  @@index([companyId])
+}
+
+// ─── Empresas y productos ───────────────────────────────────────────────────
+
+model Company {
+  id           String   @id @default(cuid())
+  name         String   @unique
+  nameZh       String?
+  country      Country  @default(CN)
+  sector       String?
+  description  String?
+  descriptionZh String?
+  website      String?
+  contactEmail String?
+  contactPhone String?
+  logoUrl      String?
+  createdBy    String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  owner        User                 @relation(fields: [createdBy], references: [id])
+  products     Product[]
+  interactions ContactInteraction[]
+  activities   AgendaActivity[]
+  missions     MissionCompany[]
+  chatChannels ChatChannel[]
+}
+
+model Product {
+  id           String   @id @default(cuid())
+  companyId    String
+  name         String
+  nameZh       String?
+  description  String?
+  descriptionZh String?
+  category     String?
+  imageUrl     String?
+  datasheetUrl String?
+  priceRange   String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+}
+
+// ─── Contactos / interacciones ──────────────────────────────────────────────
+
+model ContactInteraction {
+  id             String          @id @default(cuid())
+  userId         String
+  companyId      String
+  missionId      String?
+  date           DateTime        @db.Date
+  type           InteractionType
+  summary        String
+  summaryZh      String?
+  followUpNeeded Boolean         @default(false)
+  followUpDate   DateTime?
+  notes          String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  mission Mission? @relation(fields: [missionId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([companyId])
+  @@index([missionId])
+}
+
+// ─── Directivas y anuncios ──────────────────────────────────────────────────
+
+model Directive {
+  id          String            @id @default(cuid())
+  title       String
+  titleZh     String?
+  category    DirectiveCategory
+  contentMd   String
+  contentMdZh String?
+  published   Boolean           @default(false)
+  publishedAt DateTime?
+  createdBy   String
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  author User @relation(fields: [createdBy], references: [id])
+}
+
+model Announcement {
+  id         String    @id @default(cuid())
+  missionId  String?
+  title      String
+  titleZh    String?
+  content    String
+  contentZh  String?
+  publishedAt DateTime @default(now())
+  createdBy  String
+  createdAt  DateTime  @default(now())
+
+  mission Mission? @relation(fields: [missionId], references: [id], onDelete: SetNull)
+}
+
+// ─── Videoconferencias ──────────────────────────────────────────────────────
+
+model VideoMeeting {
+  id             String        @id @default(cuid())
+  missionId      String?
+  title          String
+  titleZh        String?
+  description    String?
+  descriptionZh  String?
+  scheduledStart DateTime
+  scheduledEnd   DateTime
+  jitsiRoom      String        @unique
+  recordingUrl   String?
+  status         MeetingStatus @default(scheduled)
+  createdBy      String
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  mission      Mission?                  @relation(fields: [missionId], references: [id], onDelete: SetNull)
+  host         User                      @relation(fields: [createdBy], references: [id])
+  participants VideoMeetingParticipant[]
+  activities   AgendaActivity[]
+}
+
+model VideoMeetingParticipant {
+  id       String      @id @default(cuid())
+  meetingId String
+  userId   String
+  role     MeetingRole @default(attendee)
+  joinedAt DateTime?
+  leftAt   DateTime?
+  muted    Boolean     @default(true)
+
+  meeting VideoMeeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([meetingId, userId])
+  @@index([userId])
+}
+
+// ─── Chat ───────────────────────────────────────────────────────────────────
+
+model ChatChannel {
+  id        String      @id @default(cuid())
+  missionId String
+  name      String
+  nameZh    String?
+  type      ChannelType
+  companyId String?
+  sector    String?
+  createdBy String
+  createdAt DateTime    @default(now())
+
+  mission   Mission             @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  company   Company?            @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  members   ChatChannelMember[]
+  messages  ChatMessage[]
+
+  @@index([missionId])
+  @@index([companyId])
+}
+
+model ChatChannelMember {
+  id                  String    @id @default(cuid())
+  channelId           String
+  userId              String
+  role                ChannelRole @default(member)
+  joinedAt            DateTime  @default(now())
+  lastReadMessageId   String?
+
+  channel ChatChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([channelId, userId])
+  @@index([userId])
+}
+
+model ChatMessage {
+  id          String   @id @default(cuid())
+  channelId   String
+  userId      String
+  body        String   @db.Text
+  attachments Json?
+  replyTo     String?
+  reactions   Json?
+  createdAt   DateTime @default(now())
+  editedAt    DateTime?
+  deleted     Boolean  @default(false)
+
+  channel ChatChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([channelId, createdAt])
+}
+
+// ─── Auditoría y webhooks ───────────────────────────────────────────────────
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String
+  entity    String
+  entityId  String?
+  meta      Json?
+  createdAt DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt])
+  @@index([entity, entityId])
+}
+
+model Webhook {
+  id        String   @id @default(cuid())
+  url       String
+  secret    String
+  events    String[]
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
