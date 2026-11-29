@@ -107,15 +107,24 @@ Valores de ejemplo tomados de `.env.example`. Las variables marcadas como **secr
 | `S3_SECRET_ACCESS_KEY` | Secret key del storage. | `minioadmin` | Sí |
 | `S3_BUCKET` | Bucket donde se guardan adjuntos/archivos. | `citac` | No |
 | `NEXT_PUBLIC_CDN_URL` | URL pública/CDN para archivos. | `http://localhost:9000/citac` | No |
-| `JITSI_BASE_URL` | Base URL del servidor Jitsi usada por el backend para armar las URLs de reunión. | `http://localhost:8000` (docker compose) / `https://meet.citac.ar` (producción) | No |
-| `JITSI_API_KEY` | API key Jitsi, si aplica. | *(vacío en ejemplo)* | Sí |
-| `JITSI_API_SECRET` | API secret Jitsi, si aplica. | *(vacío en ejemplo)* | Sí |
+| `JITSI_BASE_URL` | Base URL del servidor Jitsi usada por el backend para armar las URLs de reunión. | `https://meet.jit.si` (público) / `http://localhost:8000` (docker compose) / `https://meet.citac.ar` (self-hosted) | No |
+| `JITSI_USE_JWT` | Adjunta el JWT del portal a la URL de ingreso. Solo para self-hosted configurado para aceptarlo; el servidor público lo ignora. | `0` | No |
+| `JITSI_API_KEY` | API key Jitsi, si aplica (self-hosted). | *(vacío en ejemplo)* | Sí |
+| `JITSI_API_SECRET` | API secret Jitsi, si aplica (self-hosted). | *(vacío en ejemplo)* | Sí |
 | `RATE_LIMIT_AUTH` | Límite de requests por ventana para endpoints auth. | `10` | No |
 | `RATE_LIMIT_API` | Límite de requests por ventana para endpoints API. | `100` | No |
 | `E2E` | Bypass de auth usado por tests E2E (`1` activa cookies `e2e_email/e2e_role`). No usar en producción. | `1` | Sí (control sensible) |
 | `DEV_LOGIN` | Muestra el acceso local por roles en `/login`. Solo se aplica fuera de producción. | `1` | No |
 
 \* `GOOGLE_CLIENT_ID` no es secreto criptográfico, pero debe corresponder al proyecto OAuth correcto.
+
+### Videoconferencias
+
+El portal usa **Jitsi público** (`https://meet.jit.si`) por defecto: no hay que levantar el stack de docker ni configurar credenciales. Al tocar **Unirse**, el endpoint `POST /api/v1/meetings/:id/join` devuelve una URL con un nombre de sala aleatorio y abre el navegador.
+
+- **El enlace es el control de acceso**: en Jitsi público cualquier persona que lo tenga puede entrar, sin importar su rol en el portal. No compartas el link fuera de la misión; el RBAC sí protege quién puede *generar* el link.
+- **No se envía el JWT interno** a `meet.jit.si` porque ese servidor no lo reconoce. El token se emite igual para auditoría y para instancias propias.
+- Para usar un Jitsi self-hosted, seteá `JITSI_BASE_URL` (por ejemplo `http://localhost:8000` con `docker compose up -d jitsi-web prosody jvb`) y, solo si esa instancia está configurada para aceptar el token del portal, `JITSI_USE_JWT=1`.
 
 ## Comandos principales
 

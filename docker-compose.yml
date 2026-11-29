@@ -39,10 +39,10 @@ services:
       retries: 5
       start_period: 10s
 
-  # ─── Jitsi self-hosted (stack mínimo para desarrollo local) ────────────────
-  # Expone la UI web en http://localhost:8000.
+  # ─── Jitsi self-hosted (opcional) ─────────────────────────────────────────
+  # El portal usa https://meet.jit.si por defecto; este stack solo hace falta
+  # si querés una instancia propia. Expone la UI en http://localhost:8000.
   # Configura en la app: JITSI_BASE_URL=http://localhost:8000
-  # (variable leída por lib/api/handlers/meetings.ts).
   #
   # Puertos:
   #   - 8000/tcp: interfaz web HTTP (jitsi-web/nginx)

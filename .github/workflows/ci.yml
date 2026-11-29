@@ -34,7 +34,8 @@ env:
   S3_SECRET_ACCESS_KEY: minioadmin
   S3_BUCKET: citac
   NEXT_PUBLIC_CDN_URL: http://localhost:9000/citac
-  JITSI_BASE_URL: https://meet.jitsi
+  JITSI_BASE_URL: https://meet.jit.si
+  JITSI_USE_JWT: '0'
   JITSI_API_KEY: ''
   JITSI_API_SECRET: ''
   RATE_LIMIT_AUTH: '100000'

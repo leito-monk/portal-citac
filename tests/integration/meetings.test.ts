@@ -34,7 +34,7 @@ describe('API v1 — videoreuniones (14.9)', () => {
     const ar = await createUser('participante_ar');
     const meeting = await createMeeting(ar.token, meetingPayload('ar'));
     expect(meeting).toMatchObject({ title: 'Reunión B2B ar', status: 'scheduled', createdBy: ar.id });
-    expect(meeting.jitsiRoom).toMatch(/^citac-reunion-b2b-ar-[a-z0-9]{6}$/);
+    expect(meeting.jitsiRoom).toMatch(/^citac-reunion-b2b-ar-[a-z0-9]{10}$/);
   });
 
   it('POST /meetings valida datetime con offset → 400', async () => {
@@ -128,7 +128,10 @@ describe('API v1 — videoreuniones (14.9)', () => {
       .set('Authorization', bearer(cn.token));
     expect(res.status).toBe(200);
     expect(res.body.expiresInSeconds).toBe(300);
-    expect(res.body.jitsiUrl).toContain(`jwt=${res.body.token}`);
+    // En Jitsi público el JWT interno no se envía en la URL; el enlace basta.
+    expect(res.body.jitsiUrl).toContain(meeting.jitsiRoom);
+    expect(res.body.jitsiUrl).not.toContain('jwt=');
+    expect(res.body.token).toBeTruthy();
     const payload = await verifyToken(res.body.token);
     expect(payload).toMatchObject({
       type: 'join',

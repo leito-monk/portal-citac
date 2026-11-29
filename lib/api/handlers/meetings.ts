@@ -8,6 +8,7 @@ import {
   recordingSchema
 } from '@/lib/schemas';
 import { logAudit } from '@/lib/audit';
+import { buildJitsiUrl } from '@/lib/jitsi';
 import { createJoinToken } from '@/lib/meeting-token';
 import { canCreateMeeting } from '@/lib/rbac';
 import { emitWebhook } from '@/lib/webhooks';
@@ -55,9 +56,10 @@ export const create: Handler = async (req, ctx) => {
     if (!mission) throw Errors.notFound('Mission');
   }
 
-  // Sala Jitsi única: slug + sufijo corto.
+  // Sala Jitsi única: slug + sufijo de 10 caracteres. En el servidor público
+  // el nombre de la sala es la única barrera contra invitados no deseados.
   const base = slugify(body.title).slice(0, 40) || 'reunion';
-  const suffix = Math.random().toString(36).slice(2, 8);
+  const suffix = Math.random().toString(36).slice(2).padEnd(10, '0').slice(0, 10);
   const jitsiRoom = `citac-${base}-${suffix}`;
 
   const meeting = await prisma.videoMeeting.create({
@@ -106,7 +108,7 @@ export const get: Handler = async (req, ctx) => {
   return Response.json({
     meeting: {
       ...meeting,
-      jitsiUrl: `${process.env.JITSI_BASE_URL || 'https://meet.example.com'}/${meeting.jitsiRoom}`
+      jitsiUrl: buildJitsiUrl(meeting.jitsiRoom)
     }
   });
 };
@@ -197,8 +199,10 @@ export const join: Handler = async (req, ctx) => {
     })) !== null;
   if (!isParticipant && ctx.user.role !== 'admin') throw Errors.forbidden();
 
+  // El token se sigue emitiendo para auditoría y para instancias self-hosted
+  // con JWT; en meet.jit.si se omite de la URL porque no lo reconoce.
   const token = await createJoinToken(meeting.id, ctx.user.id, meeting.jitsiRoom);
-  const jitsiUrl = `${process.env.JITSI_BASE_URL || 'https://meet.example.com'}/${meeting.jitsiRoom}?jwt=${token}`;
+  const jitsiUrl = buildJitsiUrl(meeting.jitsiRoom, token);
 
   // Marca joinedAt si no estaba.
   const part = await prisma.videoMeetingParticipant.findUnique({
