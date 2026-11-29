@@ -281,6 +281,16 @@ Los E2E arrancan el servidor con `E2E=1`. En ese modo:
 - Los helpers E2E siembran datos deterministas en la BD configurada por `DATABASE_URL`.
 - **No habilitar `E2E=1` en producción**.
 
+Para navegar sin Google OAuth en desarrollo local, inicia con `E2E=1 npm run dev` y define estas cookies en el navegador (DevTools → Console):
+
+```js
+document.cookie = 'e2e_email=e2e-ar@citac.test; path=/';
+document.cookie = 'e2e_role=participante_ar; path=/';
+document.cookie = 'citac_locale=es; path=/'; // o zh-CN
+```
+
+Otros usuarios disponibles: `e2e-admin@citac.test` (`admin`), `e2e-cn@citac.test` (`participante_cn`) y `e2e-viewer@citac.test` (`viewer`). Luego recarga y abre `/dashboard`. Para usar login real, configura `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` y arranca sin `E2E=1`.
+
 ## Despliegue
 
 ### Recomendado para producción
