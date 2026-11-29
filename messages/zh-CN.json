@@ -119,6 +119,16 @@
     "submit": "完成资料",
     "success": "资料已完成！欢迎您。"
   },
+  "profile": {
+    "title": "我的资料",
+    "subtitle": "编辑您的个人和组织信息。",
+    "email": "邮箱",
+    "emailHint": "邮箱来自 Google OAuth，无法在此修改。",
+    "role": "门户中的角色",
+    "save": "保存更改",
+    "saved": "资料已保存。",
+    "error": "保存失败，请重试。"
+  },
   "dashboard": {
     "title": "面板",
     "greeting": "您好，{name}",

@@ -52,6 +52,45 @@ describe('API v1 — autenticación y permisos (14.2)', () => {
     expect(res.body.error.details).toBeDefined();
   });
 
+  it('PATCH /auth/me edita el perfil propio y persiste los cambios', async () => {
+    const user = await createUser('participante_ar', { name: 'Nombre Original' });
+    const res = await api()
+      .patch('/api/v1/auth/me')
+      .set('Authorization', bearer(user.token))
+      .send({
+        name: 'Nombre Editado',
+        orgName: 'Organización Editada',
+        orgType: 'empresa',
+        country: 'AR'
+      });
+    expect(res.status).toBe(200);
+    expect(res.body.user).toMatchObject({
+      id: user.id,
+      email: user.email,
+      name: 'Nombre Editado',
+      orgName: 'Organización Editada',
+      orgType: 'empresa',
+      country: 'AR'
+    });
+
+    const me = await api().get('/api/v1/auth/me').set('Authorization', bearer(user.token));
+    expect(me.body.user.name).toBe('Nombre Editado');
+  });
+
+  it('PATCH /auth/me sin sesión → 401 y con datos inválidos → 400', async () => {
+    const denied = await api()
+      .patch('/api/v1/auth/me')
+      .send({ name: 'Sin sesión', country: 'AR' });
+    expectApiError(denied, 401, 'UNAUTHORIZED');
+
+    const user = await createUser('viewer');
+    const invalid = await api()
+      .patch('/api/v1/auth/me')
+      .set('Authorization', bearer(user.token))
+      .send({ name: 'A', country: 'XX' });
+    expectApiError(invalid, 400, 'VALIDATION');
+  });
+
   it('POST /auth/refresh rota access + refresh y devuelve el usuario', async () => {
     const user = await createUser('participante_ar');
     const refresh = await refreshTokenFor(user.id, user.email);

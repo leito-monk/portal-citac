@@ -119,6 +119,16 @@
     "submit": "Completar perfil",
     "success": "¡Perfil completado! Bienvenido/a."
   },
+  "profile": {
+    "title": "Mi perfil",
+    "subtitle": "Editá tus datos personales y de organización.",
+    "email": "Email",
+    "emailHint": "El email viene de Google OAuth y no se puede cambiar aquí.",
+    "role": "Rol en el portal",
+    "save": "Guardar cambios",
+    "saved": "Datos guardados.",
+    "error": "No se pudieron guardar los cambios."
+  },
   "dashboard": {
     "title": "Panel",
     "greeting": "Hola, {name}",

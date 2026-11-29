@@ -27,6 +27,7 @@ export interface RouteDef {
 export const routes: RouteDef[] = [
   // 14.2 auth
   { method: 'GET', path: '/auth/me', handler: authHandlers.me },
+  { method: 'PATCH', path: '/auth/me', handler: authHandlers.updateProfile },
   { method: 'POST', path: '/auth/onboarding', handler: authHandlers.onboarding },
   { method: 'POST', path: '/auth/refresh', handler: authHandlers.refresh },
   { method: 'POST', path: '/auth/token', handler: authHandlers.token },

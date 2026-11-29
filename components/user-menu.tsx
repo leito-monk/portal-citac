@@ -47,7 +47,7 @@ export function UserMenu({ name, email, avatarUrl, role }: UserMenuProps) {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <a href="/dashboard" className="flex items-center gap-2">
+          <a href="/profile" className="flex items-center gap-2">
             <User aria-hidden />
             {t('profile')}
           </a>

@@ -83,6 +83,35 @@ export const refresh: Handler = async (req) => {
   });
 };
 
+/** PATCH /auth/me — edita el perfil del usuario autenticado. */
+export const updateProfile: Handler = async (req, ctx) => {
+  if (!ctx.user) throw Errors.unauthorized();
+  const body = await parseBody(req, onboardingSchema);
+
+  const user = await prisma.user.update({
+    where: { id: ctx.user.id },
+    data: {
+      name: body.name,
+      orgName: body.orgName ?? null,
+      orgType: body.orgType ?? null,
+      country: body.country
+    }
+  });
+
+  return Response.json({
+    user: {
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+      orgName: user.orgName,
+      orgType: user.orgType,
+      country: user.country,
+      avatarUrl: user.avatarUrl
+    }
+  });
+};
+
 /**
  * POST /auth/token — emite un access JWT (1 h) para el handshake de socket.io.
  * El cliente ya está autenticado por cookie de sesión o Bearer token.
@@ -98,6 +127,11 @@ export const token: Handler = async (req, ctx) => {
 
 export const authHandlers = {
   me: wrap(me, { auth: 'user' }),
+  updateProfile: wrap(updateProfile, {
+    auth: 'user',
+    rate: 'auth',
+    audit: { action: 'user.updated', entity: 'user' }
+  }),
   token: wrap(token, { auth: 'user', rate: 'auth' }),
   onboarding: wrap(onboarding, {
     auth: 'user',

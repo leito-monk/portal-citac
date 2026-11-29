@@ -305,6 +305,12 @@ document.cookie = 'citac_locale=es; path=/'; // o zh-CN
 
 Para usar login real, configurá `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` y arrancá sin `E2E=1` (podés dejar `DEV_LOGIN=1` si querés mantener el panel disponible).
 
+### Perfil de usuario
+
+Cada usuario puede editar sus datos en **http://localhost:3000/profile** (menú del avatar → **Perfil**): nombre, organización, tipo de organización y país, con los valores actuales precargados. Los cambios se guardan con `PATCH /api/v1/auth/me` y quedan auditados.
+
+Email y rol se muestran como solo lectura: el email viene de Google OAuth y el rol lo cambia un administrador en `/admin/users`. `/onboarding` sigue siendo el formulario de alta inicial para usuarios nuevos.
+
 ## Despliegue
 
 ### Recomendado para producción
