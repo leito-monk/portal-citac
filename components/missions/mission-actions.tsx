@@ -3,18 +3,21 @@
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { api } from '@/components/api-client';
+import { MissionCreateForm, type MissionFormData } from '@/components/missions/mission-create-form';
 
 interface MissionActionsProps {
   missionId: string;
   role: string;
   myStatus?: 'confirmed' | 'pending' | 'cancelled' | null;
+  mission?: MissionFormData;
 }
 
-export function MissionActions({ missionId, role, myStatus }: MissionActionsProps) {
+export function MissionActions({ missionId, role, myStatus, mission }: MissionActionsProps) {
   const t = useTranslations('missions');
   const tCommon = useTranslations('common');
   const router = useRouter();
@@ -22,6 +25,7 @@ export function MissionActions({ missionId, role, myStatus }: MissionActionsProp
   const [error, setError] = React.useState<string | null>(null);
   const [inviteEmail, setInviteEmail] = React.useState('');
   const [inviteSent, setInviteSent] = React.useState(false);
+  const [editing, setEditing] = React.useState(false);
 
   async function run(fn: () => Promise<unknown>) {
     setBusy(true);
@@ -52,6 +56,19 @@ export function MissionActions({ missionId, role, myStatus }: MissionActionsProp
 
       {isAdmin ? (
         <div className="space-y-3 rounded-lg border p-4">
+          {mission ? (
+            <div className="border-b pb-3">
+              {editing ? (
+                <MissionCreateForm mission={mission} onDone={() => setEditing(false)} />
+              ) : (
+                <Button variant="outline" disabled={busy} onClick={() => setEditing(true)}>
+                  <Pencil className="h-3.5 w-3.5" aria-hidden />
+                  {t('editTitle')}
+                </Button>
+              )}
+            </div>
+          ) : null}
+
           <h3 className="text-sm font-semibold">{t('invite')}</h3>
           <div className="flex flex-col gap-2 sm:flex-row">
             <div className="flex-1 space-y-1">

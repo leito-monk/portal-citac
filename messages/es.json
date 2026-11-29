@@ -315,6 +315,7 @@
     "subtitle": "Comunicados oficiales de CITAC.",
     "empty": "No hay anuncios.",
     "createTitle": "Nuevo anuncio",
+    "editTitle": "Editar anuncio",
     "titleLabel": "Título",
     "titleZh": "Título en chino (opcional)",
     "content": "Contenido",

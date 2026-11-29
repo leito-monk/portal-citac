@@ -163,6 +163,8 @@ export const announcementCreateSchema = z.object({
   missionId: z.string().optional().nullable()
 });
 
+export const announcementUpdateSchema = announcementCreateSchema.partial();
+
 // ─── reuniones ──────────────────────────────────────────────────────────────
 
 export const meetingCreateSchema = z.object({

@@ -80,6 +80,7 @@ export const routes: RouteDef[] = [
   { method: 'GET', path: '/announcements', handler: announcementHandlers.list },
   { method: 'POST', path: '/announcements', handler: announcementHandlers.create },
   { method: 'GET', path: '/announcements/:id', handler: announcementHandlers.get },
+  { method: 'PATCH', path: '/announcements/:id', handler: announcementHandlers.update },
   { method: 'DELETE', path: '/announcements/:id', handler: announcementHandlers.remove },
 
   // 14.9 meetings

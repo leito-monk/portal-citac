@@ -6,11 +6,11 @@ Portal B2B para el **Cluster de Innovación Tecnológica Argentina y China (CITA
 
 ## Roadmap funcional
 
-- **Misiones**: creación, publicación, invitación y confirmación de participantes; ciudades y rango de fechas.
+- **Misiones**: creación, edición, publicación, invitación y confirmación de participantes; ciudades y rango de fechas.
 - **Agenda**: días y actividades por misión, con horario, tipo, empresa asociada y soporte bilingüe.
 - **Empresas y productos**: directorio con fichas de empresa, productos y ownership por participante chino/admin.
 - **Contactos / interacciones B2B**: registro simple de interacciones (empresa, tipo, resumen) con seguimiento.
-- **Directivas y anuncios**: contenido operativo/publicado, con versión ES/ZH.
+- **Directivas y anuncios**: contenido operativo/publicado, con versión ES/ZH y edición desde la interfaz (solo admin).
 - **Videoconferencias**: reuniones Jitsi con sala única, participantes, estado, join token temporal y grabación.
 - **Chat**: canales por misión (general, empresa, sector, DM), mensajes, adjuntos, reacciones, lectura y eventos Socket.io.
 - **Administración**: métricas, gestión de usuarios y webhooks salientes.
@@ -310,6 +310,15 @@ Para usar login real, configurá `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` y arr
 Cada usuario puede editar sus datos en **http://localhost:3000/profile** (menú del avatar → **Perfil**): nombre, organización, tipo de organización y país, con los valores actuales precargados. Los cambios se guardan con `PATCH /api/v1/auth/me` y quedan auditados.
 
 Email y rol se muestran como solo lectura: el email viene de Google OAuth y el rol lo cambia un administrador en `/admin/users`. `/onboarding` sigue siendo el formulario de alta inicial para usuarios nuevos.
+
+### Edición de misiones y anuncios
+
+Solo `admin` puede editarlos desde la interfaz:
+
+- **Misión**: abrí el detalle en `/missions/:id` → **Editar misión**. Se precargan nombre (ES/ZH), descripción (ES/ZH), fechas y ciudades. Guarda con `PATCH /api/v1/missions/:id`.
+- **Anuncio**: en `/announcements`, botón **Editar** de cada anuncio. Se precargan título (ES/ZH), contenido (ES/ZH) y misión asociada. Guarda con `PATCH /api/v1/announcements/:id`.
+
+Ambos cambios quedan auditados y se reflejan en español y chino según el idioma activo.
 
 ## Despliegue
 

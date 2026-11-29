@@ -172,7 +172,21 @@ export default async function MissionDetailPage({
                 ) : (
                   <p className="text-sm text-muted-foreground">{tCommon('none')}</p>
                 )}
-                <MissionActions missionId={mission.id} role={user.role} myStatus={myStatus} />
+                <MissionActions
+                  missionId={mission.id}
+                  role={user.role}
+                  myStatus={myStatus}
+                  mission={{
+                    id: mission.id,
+                    name: mission.name,
+                    nameZh: mission.nameZh,
+                    description: mission.description,
+                    descriptionZh: mission.descriptionZh,
+                    startDate: mission.startDate.toISOString().slice(0, 10),
+                    endDate: mission.endDate.toISOString().slice(0, 10),
+                    cities: mission.cities
+                  }}
+                />
               </CardContent>
             </Card>
           </div>

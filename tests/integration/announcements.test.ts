@@ -88,6 +88,74 @@ describe('API v1 — anuncios (14.8)', () => {
     expectApiError(res, 404, 'NOT_FOUND');
   });
 
+  it('PATCH /announcements/:id edita y persiste los cambios (admin)', async () => {
+    const admin = await createUser('admin');
+    const created = await api()
+      .post('/api/v1/announcements')
+      .set('Authorization', bearer(admin.token))
+      .send(announcementPayload('edit'));
+    const id = created.body.announcement.id;
+
+    const res = await api()
+      .patch(`/api/v1/announcements/${id}`)
+      .set('Authorization', bearer(admin.token))
+      .send({
+        title: 'Anuncio editado',
+        titleZh: '公告已编辑',
+        content: 'Contenido actualizado.',
+        contentZh: '内容已更新。',
+        missionId: null
+      });
+    expect(res.status).toBe(200);
+    expect(res.body.announcement).toMatchObject({
+      id,
+      title: 'Anuncio editado',
+      titleZh: '公告已编辑',
+      content: 'Contenido actualizado.',
+      missionId: null
+    });
+
+    const get = await api()
+      .get(`/api/v1/announcements/${id}`)
+      .set('Authorization', bearer(admin.token));
+    expect(get.body.announcement.title).toBe('Anuncio editado');
+    expect(get.body.announcement.contentZh).toBe('内容已更新。');
+  });
+
+  it('PATCH /announcements/:id → 403 para no-admin, 404 inexistente y 400 inválido', async () => {
+    const admin = await createUser('admin');
+    const viewer = await createUser('viewer');
+    const created = await api()
+      .post('/api/v1/announcements')
+      .set('Authorization', bearer(admin.token))
+      .send(announcementPayload('denied-edit'));
+    const id = created.body.announcement.id;
+
+    const denied = await api()
+      .patch(`/api/v1/announcements/${id}`)
+      .set('Authorization', bearer(viewer.token))
+      .send({ title: 'No permitido' });
+    expectApiError(denied, 403, 'FORBIDDEN');
+
+    const missing = await api()
+      .patch('/api/v1/announcements/no-existe')
+      .set('Authorization', bearer(admin.token))
+      .send({ title: 'No existe' });
+    expectApiError(missing, 404, 'NOT_FOUND');
+
+    const badMission = await api()
+      .patch(`/api/v1/announcements/${id}`)
+      .set('Authorization', bearer(admin.token))
+      .send({ missionId: 'mision-inexistente' });
+    expectApiError(badMission, 404, 'NOT_FOUND');
+
+    const invalid = await api()
+      .patch(`/api/v1/announcements/${id}`)
+      .set('Authorization', bearer(admin.token))
+      .send({ title: 'A' });
+    expectApiError(invalid, 400, 'VALIDATION');
+  });
+
   it('DELETE /announcements/:id → {deleted:true} (admin)', async () => {
     const admin = await createUser('admin');
     const created = await api()

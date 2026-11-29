@@ -315,6 +315,7 @@
     "subtitle": "CITAC 官方通告。",
     "empty": "暂无公告。",
     "createTitle": "新公告",
+    "editTitle": "编辑公告",
     "titleLabel": "标题",
     "titleZh": "中文标题（选填）",
     "content": "内容",

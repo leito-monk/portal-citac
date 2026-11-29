@@ -58,6 +58,42 @@ describe('API v1 — misiones (14.3)', () => {
     expect(res.body.error.details).toBeDefined();
   });
 
+  it('PATCH /missions/:id actualiza y persiste los cambios (admin)', async () => {
+    const admin = await createUser('admin');
+    const viewer = await createUser('viewer');
+    const mission = await createMission(admin.id, { status: 'draft' });
+
+    const denied = await api()
+      .patch(`/api/v1/missions/${mission.id}`)
+      .set('Authorization', bearer(viewer.token))
+      .send({ name: 'No permitido' });
+    expectApiError(denied, 403, 'FORBIDDEN');
+
+    const res = await api()
+      .patch(`/api/v1/missions/${mission.id}`)
+      .set('Authorization', bearer(admin.token))
+      .send({
+        name: 'Misión editada',
+        nameZh: '已编辑考察团',
+        description: 'Descripción actualizada',
+        startDate: '2026-11-20',
+        endDate: '2026-12-15',
+        cities: ['Beijing']
+      });
+    expect(res.status).toBe(200);
+    expect(res.body.mission).toMatchObject({
+      id: mission.id,
+      name: 'Misión editada',
+      nameZh: '已编辑考察团',
+      cities: ['Beijing']
+    });
+
+    const get = await api()
+      .get(`/api/v1/missions/${mission.id}`)
+      .set('Authorization', bearer(admin.token));
+    expect(get.body.mission.description).toBe('Descripción actualizada');
+  });
+
   it('GET /missions oculta drafts a no-admin y los muestra al admin', async () => {
     const admin = await createUser('admin');
     const viewer = await createUser('viewer');

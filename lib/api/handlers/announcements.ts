@@ -1,7 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { Errors } from '../errors';
 import { parseBody, paginate, wrap, type Handler } from '../helpers';
-import { announcementCreateSchema } from '@/lib/schemas';
+import { announcementCreateSchema, announcementUpdateSchema } from '@/lib/schemas';
 import { logAudit } from '@/lib/audit';
 
 /** GET /announcements — anuncios (admin ve todos; usuarios los publicados). */
@@ -59,6 +59,34 @@ export const get: Handler = async (req, ctx) => {
   return Response.json({ announcement });
 };
 
+/** PATCH /announcements/:id — actualiza (admin). */
+export const update: Handler = async (req, ctx) => {
+  if (!ctx.user) throw Errors.unauthorized();
+  if (ctx.user.role !== 'admin') throw Errors.forbidden();
+  const id = ctx.params.id as string;
+  const body = await parseBody(req, announcementUpdateSchema);
+
+  const existing = await prisma.announcement.findUnique({ where: { id } });
+  if (!existing) throw Errors.notFound('Announcement');
+
+  const data: Record<string, unknown> = {};
+  if (body.title !== undefined) data.title = body.title;
+  if (body.titleZh !== undefined) data.titleZh = body.titleZh;
+  if (body.content !== undefined) data.content = body.content;
+  if (body.contentZh !== undefined) data.contentZh = body.contentZh;
+  if (body.missionId !== undefined) {
+    if (body.missionId) {
+      const mission = await prisma.mission.findUnique({ where: { id: body.missionId } });
+      if (!mission) throw Errors.notFound('Mission');
+    }
+    data.missionId = body.missionId || null;
+  }
+
+  const announcement = await prisma.announcement.update({ where: { id }, data });
+  await logAudit(ctx.user.id, 'announcement.updated', 'announcement', id);
+  return Response.json({ announcement });
+};
+
 /** DELETE /announcements/:id — elimina (admin). */
 export const remove: Handler = async (req, ctx) => {
   if (!ctx.user) throw Errors.unauthorized();
@@ -80,6 +108,11 @@ export const announcementHandlers = {
     audit: { action: 'announcement.created', entity: 'announcement' }
   }),
   get: wrap(get, { auth: 'user', rate: 'api' }),
+  update: wrap(update, {
+    auth: 'admin',
+    rate: 'api',
+    audit: { action: 'announcement.updated', entity: 'announcement' }
+  }),
   remove: wrap(remove, {
     auth: 'admin',
     rate: 'api',

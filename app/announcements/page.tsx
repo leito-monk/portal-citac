@@ -74,6 +74,7 @@ export default async function AnnouncementsPage() {
                   {isAdmin ? (
                     <AnnouncementActions
                       announcement={{ id: a.id, title: a.title, titleZh: a.titleZh, content: a.content, contentZh: a.contentZh, missionId: a.missionId }}
+                      missions={missions}
                     />
                   ) : null}
                 </CardContent>
