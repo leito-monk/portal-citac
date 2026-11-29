@@ -2,6 +2,8 @@
 
 Portal B2B para el **Cluster de Innovación Tecnológica Argentina y China (CITAC)**. Centraliza misiones comerciales, agenda, directorio de empresas, contactos, directivas, anuncios, videoconferencias y chat entre participantes argentinos y chinos.
 
+🎬 **Video explicativo (52 s, con captions en español):** [`docs/video-explicativo.mp4`](./docs/video-explicativo.mp4) · [guion y capítulos](./docs/video-explicativo.md).
+
 ## Roadmap funcional
 
 - **Misiones**: creación, publicación, invitación y confirmación de participantes; ciudades y rango de fechas.
