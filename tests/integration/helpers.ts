@@ -45,7 +45,7 @@ export async function createUser(
   );
   return {
     id: user.id,
-    email: user.email,
+    email,
     name: user.name,
     role: user.role,
     token

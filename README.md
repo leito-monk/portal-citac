@@ -21,7 +21,7 @@ Portal B2B para el **Cluster de Innovación Tecnológica Argentina y China (CITA
 - **Frontend/Backend**: Next.js 14 (App Router), React 18, TypeScript.
 - **UI**: Tailwind CSS, componentes shadcn/ui, Radix UI, Lucide.
 - **Datos**: Prisma + PostgreSQL 16.
-- **Auth**: NextAuth v5 con Google OAuth (sin passwords), estrategia JWT.
+- **Auth**: NextAuth v5 con Google OAuth y WeChat (sin passwords), estrategia JWT. La identidad es por proveedor: Google usa el email, WeChat usa el `unionid` (WeChat no devuelve email).
 - **i18n**: `next-intl` con locales `es` y `zh-CN`.
 - **Tiempo real**: Socket.io embebido en el proceso Node vía `instrumentation.ts`.
 - **Video**: Jitsi self-hosted / externo.
@@ -34,7 +34,7 @@ Portal B2B para el **Cluster de Innovación Tecnológica Argentina y China (CITA
 - **npm** (el repo incluye `package-lock.json`).
 - **PostgreSQL 16** (local, Docker o administrado).
 - **Docker** opcional, recomendado para levantar PostgreSQL local.
-- **Credenciales Google OAuth** para login real. Para tests E2E existe bypass controlado por `E2E=1`.
+- **Credenciales Google OAuth** (y opcionalmente WeChat 开放平台) para login real. Para tests E2E existe bypass controlado por `E2E=1`.
 
 ## Instalación
 
@@ -50,7 +50,7 @@ Portal B2B para el **Cluster de Innovación Tecnológica Argentina y China (CITA
    cp .env.example .env
    ```
 
-   Edita `.env` con tus valores. Como mínimo define `DATABASE_URL`, `AUTH_SECRET` y credenciales Google OAuth para usar login real.
+   Edita `.env` con tus valores. Como mínimo define `DATABASE_URL`, `AUTH_SECRET` y credenciales Google OAuth (o WeChat) para usar login real.
 
 3. **Generar `AUTH_SECRET`**
 
@@ -101,6 +101,8 @@ Valores de ejemplo tomados de `.env.example`. Las variables marcadas como **secr
 | `GOOGLE_CLIENT_ID` | Client ID de Google OAuth. | `xxxx.apps.googleusercontent.com` | No* |
 | `GOOGLE_CLIENT_SECRET` | Client Secret de Google OAuth. | `GOCSPX-...` | Sí |
 | `GOOGLE_REDIRECT_URI` | Callback OAuth de Google. | `http://localhost:3000/api/auth/callback/google` | No |
+| `WECHAT_ID` | App ID de WeChat 开放平台 (网站应用). | `wx...` | No* |
+| `WECHAT_SECRET` | App Secret de WeChat 开放平台. | `...` | Sí |
 | `S3_ENDPOINT` | Endpoint S3-compatible. | `http://localhost:9000` | No |
 | `S3_REGION` | Región S3/R2. | `auto` | No |
 | `S3_ACCESS_KEY_ID` | Access key del storage. | `minioadmin` | Sí |
@@ -162,7 +164,7 @@ El portal usa **Jitsi público** (`https://meet.jit.si`) por defecto: no hay que
 │   ├── integration/        # 9 tests de integración (Vitest + Express bridge)
 │   └── e2e/                # 6 specs E2E (Playwright; 2 proyectos: chromium/mobile)
 ├── app.ts                  # Bridge Express para tests de integración
-├── auth.ts                 # Configuración NextAuth v5 (Google OAuth)
+├── auth.ts                 # Configuración NextAuth v5 (Google + WeChat OAuth)
 ├── instrumentation.ts      # Arranque Socket.io en runtime Node
 ├── middleware.ts           # Locale por cookie + guards de auth
 └── .env.example            # Variables de entorno de ejemplo
@@ -174,6 +176,9 @@ La API vive bajo `/api/v1`. Los route handlers de Next delegan en `lib/api/regis
 
 ### Autenticación
 
+- **Proveedores**: Google OAuth y WeChat (网站应用, login por QR). El botón de WeChat siempre se muestra en `/login`; si `WECHAT_ID`/`WECHAT_SECRET` no están configurados, el login falla igual que el de Google.
+- **Identidad**: cada login crea/vincula una fila `Account(provider, providerAccountId)`: Google → `providerAccountId` = email; WeChat → `providerAccountId` = `unionid`. `User.email` es opcional (null para usuarios de WeChat).
+- **WeChat 开放平台**: crear una 网站应用 (Website App) en [open.weixin.qq.com](https://open.weixin.qq.com), registrar el callback `https://<dominio>/api/auth/callback/wechat` y copiar App ID / App Secret a `WECHAT_ID` / `WECHAT_SECRET`. Requiere cuenta verificada (主体) en la plataforma.
 - **Sesión web**: cookie NextAuth v5 (`authjs.session-token` / `__Secure-authjs.session-token`).
 - **Bearer JWT**: `Authorization: Bearer <access_token>` con JWT HS256 firmado con `AUTH_SECRET`.
 - `POST /api/v1/auth/token` emite un access token de 1h para el cliente autenticado (útil para socket handshake).

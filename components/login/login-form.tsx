@@ -41,6 +41,15 @@ function GoogleIcon() {
   );
 }
 
+function WeChatIcon() {
+  return (
+    <svg aria-hidden className="h-5 w-5" viewBox="0 0 24 24" fill="#07C160">
+      <path d="M8.69 4C4.99 4 2 6.58 2 9.77c0 1.84 1 3.46 2.56 4.52l-.64 1.94 2.24-1.12c.8.22 1.65.35 2.53.35h.27a5.4 5.4 0 0 1-.23-1.55c0-3.05 2.93-5.52 6.55-5.52h.25C15.06 5.85 12.16 4 8.69 4zM6.5 8.05a.9.9 0 1 1 0-1.8.9.9 0 0 1 0 1.8zm4.4 0a.9.9 0 1 1 0-1.8.9.9 0 0 1 0 1.8z" />
+      <path d="M22 13.9c0-2.68-2.62-4.85-5.86-4.85s-5.86 2.17-5.86 4.85 2.62 4.85 5.86 4.85c.73 0 1.43-.11 2.07-.31l1.9.95-.53-1.62C20.9 16.9 22 15.5 22 13.9zm-7.78-.85a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5zm3.85 0a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5z" />
+    </svg>
+  );
+}
+
 function DevLogin({ from }: { from: string }) {
   const t = useTranslations('login');
   const locale = useLocale();
@@ -112,6 +121,17 @@ export function LoginForm({ devLogin }: { devLogin: boolean }) {
     }
   }
 
+  async function handleWeChat() {
+    setError(null);
+    setLoading(true);
+    try {
+      await signIn('wechat', { callbackUrl: from });
+    } catch {
+      setError(t('error'));
+      setLoading(false);
+    }
+  }
+
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
@@ -131,6 +151,16 @@ export function LoginForm({ devLogin }: { devLogin: boolean }) {
             >
               <GoogleIcon />
               {t('googleButton')}
+            </Button>
+            <Button
+              className="w-full"
+              variant="outline"
+              size="lg"
+              onClick={handleWeChat}
+              disabled={loading}
+            >
+              <WeChatIcon />
+              {t('wechatButton')}
             </Button>
             {devLogin ? <DevLogin from={from} /> : null}
             {error ? <p className="text-sm text-destructive" role="alert">{error}</p> : null}

@@ -22,7 +22,7 @@ interface ProfileFormProps {
     orgType: string;
     country: string;
   };
-  email: string;
+  email: string | null;
   role: string;
 }
 
@@ -69,7 +69,7 @@ export function ProfileForm({ initial, email, role }: ProfileFormProps) {
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       <div className="space-y-1.5 rounded-md bg-muted/50 p-3">
         <Label>{t('email')}</Label>
-        <p className="text-sm text-muted-foreground">{email}</p>
+        <p className="text-sm text-muted-foreground">{email ?? t('emailNone')}</p>
         <p className="text-xs text-muted-foreground">{t('emailHint')}</p>
       </div>
 

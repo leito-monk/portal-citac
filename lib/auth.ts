@@ -5,7 +5,8 @@ import type { Role } from '@prisma/client';
 
 export interface ApiUser {
   id: string;
-  email: string;
+  /** Null para usuarios que entraron por WeChat (no hay email). */
+  email: string | null;
   name: string;
   role: Role;
   orgName: string | null;
@@ -16,7 +17,7 @@ export interface ApiUser {
 
 function toApiUser(u: {
   id: string;
-  email: string;
+  email: string | null;
   name: string;
   role: Role;
   orgName: string | null;
@@ -94,9 +95,11 @@ export async function getSessionUser(req: Request): Promise<ApiUser | null> {
       cookies['authjs.session-token'] || cookies['__Secure-authjs.session-token'];
     if (sessionToken) {
       const payload = await verifyToken(sessionToken);
-      if (payload && payload.email) {
+      // La identidad es el id de usuario (token.sub), no el email:
+      // los usuarios de WeChat no tienen email.
+      if (payload && payload.sub) {
         const user = await prisma.user.findUnique({
-          where: { email: String(payload.email) }
+          where: { id: String(payload.sub) }
         });
         if (user) return toApiUser(user);
       }

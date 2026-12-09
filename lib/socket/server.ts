@@ -24,7 +24,7 @@ import { canAccessChannel } from '@/lib/chat-access';
 interface SocketUser {
   id: string;
   name: string;
-  email: string;
+  email: string | null;
   role: string;
 }
 

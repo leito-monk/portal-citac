@@ -12,7 +12,7 @@ function getSecret(): Uint8Array {
 
 export interface TokenPayload {
   sub?: string;
-  email?: string;
+  email?: string | null;
   role?: string;
   type?: 'access' | 'refresh' | 'join';
   [key: string]: unknown;

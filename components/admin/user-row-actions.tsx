@@ -18,7 +18,7 @@ const ROLES = ['admin', 'participante_ar', 'participante_cn', 'viewer'] as const
 
 interface UserRow {
   id: string;
-  email: string;
+  email: string | null;
   role: string;
 }
 

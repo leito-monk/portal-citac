@@ -53,7 +53,7 @@ export default async function AdminUsersPage() {
                   <tbody>
                     {users.map((u) => (
                       <tr key={u.id} className="border-b last:border-0">
-                        <td className="px-4 py-3">{u.email}</td>
+                        <td className="px-4 py-3">{u.email || '—'}</td>
                         <td className="px-4 py-3">{u.name || '—'}</td>
                         <td className="px-4 py-3">
                           <Badge variant={u.role === 'admin' ? 'accent' : 'secondary'}>{u.role}</Badge>

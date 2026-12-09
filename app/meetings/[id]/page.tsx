@@ -140,7 +140,7 @@ export default async function MeetingDetailPage({ params }: { params: { id: stri
                       <li key={p.id} className="flex items-center gap-2">
                         <Avatar className="h-7 w-7">
                           <AvatarFallback className="text-xs">
-                            {(p.user.name || p.user.email).slice(0, 2).toUpperCase()}
+                            {(p.user.name || p.user.email || '?').slice(0, 2).toUpperCase()}
                           </AvatarFallback>
                         </Avatar>
                         <div className="min-w-0 flex-1">

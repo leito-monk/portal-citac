@@ -99,7 +99,7 @@ enum ChannelRole {
 
 model User {
   id        String    @id @default(cuid())
-  email     String    @unique
+  email     String?   @unique
   name      String
   avatarUrl String?
   role      Role      @default(viewer)
@@ -118,6 +118,22 @@ model User {
   chatMessages ChatMessage[]
   channelMembers ChatChannelMember[]
   auditLogs    AuditLog[]
+  accounts     Account[]
+}
+
+/// Identidad por proveedor OAuth. Permite login con Google (email) y WeChat (unionid)
+/// sin depender de un email único.
+model Account {
+  id                String   @id @default(cuid())
+  userId            String
+  type              String   @default("oauth")
+  provider          String
+  providerAccountId String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt         DateTime @default(now())
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
 }
 
 // ─── Misiones ───────────────────────────────────────────────────────────────

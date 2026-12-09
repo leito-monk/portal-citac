@@ -7,7 +7,8 @@ import type { Role } from '@prisma/client';
 
 export interface SessionUser {
   id: string;
-  email: string;
+  /** Null para usuarios que entraron por WeChat (no hay email). */
+  email: string | null;
   name?: string | null;
   image?: string | null;
   role: string;
@@ -45,10 +46,10 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   const e2e = await getE2eUser();
   if (e2e) return e2e;
   const session = await auth();
-  if (!session?.user?.email) return null;
+  if (!session?.user?.id) return null;
   return {
     id: session.user.id,
-    email: session.user.email,
+    email: session.user.email ?? null,
     name: session.user.name ?? null,
     image: session.user.image ?? null,
     role: session.user.role || 'viewer'

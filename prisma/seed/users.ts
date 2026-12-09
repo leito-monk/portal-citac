@@ -78,5 +78,20 @@ export async function seedUsers(prisma: PrismaClient): Promise<SeedUsers> {
     country: 'CN'
   });
 
+  // Backfill de Account: cada usuario de semilla queda vinculado a su
+  // identidad Google (providerAccountId = email), igual que haría el
+  // callback de NextAuth al entrar por OAuth.
+  const users = [admin, ar1, ar2, ar3, cn1, cn2, cn3];
+  for (const user of users) {
+    if (!user.email) continue;
+    await prisma.account.upsert({
+      where: {
+        provider_providerAccountId: { provider: 'google', providerAccountId: user.email }
+      },
+      update: { userId: user.id },
+      create: { provider: 'google', providerAccountId: user.email, userId: user.id }
+    });
+  }
+
   return { admin: admin.id, ar1: ar1.id, ar2: ar2.id, ar3: ar3.id, cn1: cn1.id, cn2: cn2.id, cn3: cn3.id };
 }

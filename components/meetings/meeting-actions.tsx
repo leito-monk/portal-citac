@@ -13,7 +13,7 @@ interface MeetingActionsProps {
   meetingId: string;
   status: string;
   canManage: boolean;
-  users: Array<{ id: string; name: string | null; email: string }>;
+  users: Array<{ id: string; name: string | null; email: string | null }>;
 }
 
 export function MeetingActions({ meetingId, status, canManage, users }: MeetingActionsProps) {
@@ -120,7 +120,7 @@ export function MeetingActions({ meetingId, status, canManage, users }: MeetingA
                 <option value="">{t('participants')}</option>
                 {users.map((u) => (
                   <option key={u.id} value={u.id}>
-                    {u.name || u.email}
+                    {u.name || u.email || '—'}
                   </option>
                 ))}
               </select>
